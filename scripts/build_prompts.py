@@ -1,11 +1,12 @@
 """Собрать крупный набор тестовых заданий в data/prompts.jsonl.
 
-Запуск: python3 scripts/build_prompts.py [--out data/prompts.jsonl] [--seed N]
+Запуск: python3 scripts/build_prompts.py [--out data/prompts.jsonl] [--seed N] [--size N]
 
 Скрипт детерминированный: при одном и том же сиде выдаётся один и тот же файл.
-Задания категорий math, json и instructions частично генерируются кодом, поэтому
-эталонные ответы считаются программой, а не пишутся руками. Категории facts,
-logic, grounding, role и text_quality заданы выверенными списками ниже.
+Задания категорий math, logic, json и instructions частично генерируются кодом
+(scripts/large_sets.py), поэтому эталонные ответы считаются программой, а не
+пишутся руками. Категории facts, grounding, role и text_quality заданы
+выверенными списками ниже. По умолчанию набор дополняется до 10 000 заданий.
 
 Формат строки описан в data/README.md и проверяется scripts/validate_dataset.py.
 """
@@ -13,10 +14,12 @@ logic, grounding, role и text_quality заданы выверенными сп�
 import argparse
 import json
 import random
+import sys
 from math import gcd
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 TASKS = []
 COUNTER = {}
@@ -1114,6 +1117,8 @@ def main():
     parser = argparse.ArgumentParser(description="Собрать набор заданий в JSONL")
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "data/prompts.jsonl")
     parser.add_argument("--seed", type=int, default=20251014)
+    parser.add_argument("--size", type=int, default=10000,
+                        help="сколько заданий в итоге; 0 — только ручной набор без масштабируемых частей")
     args = parser.parse_args()
 
     RNG.seed(args.seed)
@@ -1128,6 +1133,15 @@ def main():
     build_instructions()
     build_obfuscated()
 
+    if args.size:
+        from large_sets import build_scaled
+        extra_rng = random.Random(args.seed + 1)
+        seen = {task["prompt"] for task in TASKS}
+        if len(TASKS) > args.size:
+            raise SystemExit(f"Ошибка: уже {len(TASKS)} заданий, больше --size {args.size}.")
+        build_scaled(add, extra_rng, seen, args.size - len(TASKS))
+        random.Random(args.seed + 2).shuffle(TASKS)
+
     identifiers = [task["id"] for task in TASKS]
     if len(identifiers) != len(set(identifiers)):
         raise SystemExit("Ошибка: повторяющиеся id в наборе.")
@@ -1135,7 +1149,6 @@ def main():
     lines = [json.dumps(task, ensure_ascii=False) for task in TASKS]
     args.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    import sys
     sys.path.insert(0, str(REPO_ROOT))
     from src.dataset import load_tests
     loaded = load_tests(args.out)
