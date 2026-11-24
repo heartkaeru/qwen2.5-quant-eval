@@ -19,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from configs.profiles import InferenceProfile, get_profile, list_profiles
+from src.dataset import check_answer, validate_tests
 
 try:
     import pynvml
@@ -38,8 +39,8 @@ except Exception:
     HAS_CUDA_TORCH = False
 
 
-def get_current_vram_mb(device_index: int = 0) -> float:
-    """Return total used device memory in MiB, or 0 when it cannot be read."""
+def get_current_vram_mb(device_index: int = 0) -> Optional[float]:
+    """Return total used device memory in MiB, or None when it cannot be read."""
     if HAS_PYNVML:
         try:
             handle = pynvml.nvmlDeviceGetHandleByIndex(device_index)
@@ -52,7 +53,7 @@ def get_current_vram_mb(device_index: int = 0) -> float:
             return (total_bytes - free_bytes) / (1024.0**2)
         except Exception:
             pass
-    return 0.0
+    return None
 
 
 class PeakVRAMTracker:
@@ -61,7 +62,7 @@ class PeakVRAMTracker:
     def __init__(self, device_index: int = 0, interval_sec: float = 0.02):
         self.device_index = device_index
         self.interval_sec = interval_sec
-        self.peak_vram_mb = 0.0
+        self.peak_vram_mb: Optional[float] = None
         self._stop_event = threading.Event()
         self._thread: Optional[threading.Thread] = None
 
@@ -74,18 +75,26 @@ class PeakVRAMTracker:
 
     def _monitor(self) -> None:
         while not self._stop_event.is_set():
-            self.peak_vram_mb = max(
-                self.peak_vram_mb, get_current_vram_mb(self.device_index)
-            )
+            sample = get_current_vram_mb(self.device_index)
+            if sample is not None:
+                self.peak_vram_mb = (
+                    sample
+                    if self.peak_vram_mb is None
+                    else max(self.peak_vram_mb, sample)
+                )
             time.sleep(self.interval_sec)
 
-    def stop(self) -> float:
+    def stop(self) -> Optional[float]:
         self._stop_event.set()
         if self._thread:
             self._thread.join(timeout=1.0)
-        self.peak_vram_mb = max(
-            self.peak_vram_mb, get_current_vram_mb(self.device_index)
-        )
+        sample = get_current_vram_mb(self.device_index)
+        if sample is not None:
+            self.peak_vram_mb = (
+                sample
+                if self.peak_vram_mb is None
+                else max(self.peak_vram_mb, sample)
+            )
         return self.peak_vram_mb
 
 
@@ -109,7 +118,7 @@ def run_inference(
     temperature: float,
     seed: int,
     load_time_sec: float,
-    idle_vram_mb: float,
+    idle_vram_mb: Optional[float],
 ) -> Dict[str, Any]:
     """Run one inference pass on an already-loaded model and return metrics."""
     chunks: List[str] = []
@@ -178,11 +187,34 @@ def load_cases(path: Path) -> List[Dict[str, Any]]:
             cases.append(case)
     if not cases:
         raise ValueError(f"No test cases found in {path}")
+    # Project benchmark cases use check/expected/rubric. Validate that schema
+    # before starting an expensive model run. Keep the older expect_json schema
+    # supported for small smoke-test files such as data/quality_cases.jsonl.
+    if any("check" in case for case in cases):
+        if not all("check" in case for case in cases):
+            raise ValueError(
+                f"Cases in {path} mix project and legacy JSON-check schemas"
+            )
+        validate_tests(cases)
     return cases
 
 
 def evaluate_case(case: Dict[str, Any], answer: str) -> Dict[str, Any]:
-    """Check optional JSON validity, required keys, and expected JSON values."""
+    """Evaluate project cases or the older optional JSON-check schema."""
+    if case.get("check") in {"exact", "one_of", "json", "manual"}:
+        passed = check_answer(case, answer)
+        result: Dict[str, Any] = {
+            "check_type": case["check"],
+            "passed": passed,
+        }
+        if case["check"] == "json":
+            try:
+                json.loads(answer)
+                result["json_valid"] = True
+            except (json.JSONDecodeError, TypeError):
+                result["json_valid"] = False
+        return result
+
     result: Dict[str, Any] = {"json_valid": None, "json_checks_passed": None}
     if not case.get("expect_json", False):
         return result
@@ -222,6 +254,14 @@ def evaluate_case(case: Dict[str, Any], answer: str) -> Dict[str, Any]:
     }
 
 
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def runtime_metadata(model_path: Path, device_index: int) -> Dict[str, Any]:
     metadata: Dict[str, Any] = {
         "python": sys.version,
@@ -234,11 +274,7 @@ def runtime_metadata(model_path: Path, device_index: int) -> Dict[str, Any]:
             "size_bytes": model_path.stat().st_size,
         },
     }
-    digest = hashlib.sha256()
-    with model_path.open("rb") as model_file:
-        for chunk in iter(lambda: model_file.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
-    metadata["model"]["sha256"] = digest.hexdigest()
+    metadata["model"]["sha256"] = sha256_file(model_path)
 
     try:
         import llama_cpp
@@ -306,6 +342,11 @@ def main() -> None:
     cases = load_cases(Path(args.cases_jsonl)) if args.cases_jsonl else [
         {"id": "single-prompt", "category": "benchmark", "prompt": args.prompt}
     ]
+    dataset_metadata = {
+        "path": str(Path(args.cases_jsonl).resolve()) if args.cases_jsonl else None,
+        "sha256": sha256_file(Path(args.cases_jsonl)) if args.cases_jsonl else None,
+        "case_count": len(cases),
+    }
 
     if args.mock:
         print("Mock mode requested: no inference or raw result file will be produced.")
@@ -371,6 +412,11 @@ def main() -> None:
                         "case_id": case["id"],
                         "category": case.get("category"),
                         "prompt": case["prompt"],
+                        "quality_spec": {
+                            key: case[key]
+                            for key in ("check", "expected", "rubric")
+                            if key in case
+                        },
                         "metrics": metrics,
                         "quality_checks": evaluate_case(case, metrics["text"]),
                     }
@@ -394,6 +440,7 @@ def main() -> None:
                 "seed": args.seed,
                 "repeats": args.repeats,
             },
+            "dataset": dataset_metadata,
             "runtime": metadata,
             "runs": runs,
         }

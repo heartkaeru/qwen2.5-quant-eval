@@ -32,7 +32,7 @@
 !python scripts/test_optimization.py \
   --model-path models/qwen2.5-3b-q4_k_m.gguf \
   --profiles baseline aggressive aggressive_q4 \
-  --cases-jsonl data/quality_cases.jsonl \
+  --cases-jsonl data/optimization_cases.jsonl \
   --max-tokens 128 --temperature 0 --seed 42 --repeats 3
 ```
 
@@ -42,7 +42,7 @@
 !python scripts/test_optimization.py \
   --model-path models/qwen2.5-3b-q4_k_m.gguf \
   --kv-ablation-context 1024 \
-  --cases-jsonl data/quality_cases.jsonl \
+  --cases-jsonl data/optimization_cases.jsonl \
   --max-tokens 128 --temperature 0 --seed 42 --repeats 3
 ```
 

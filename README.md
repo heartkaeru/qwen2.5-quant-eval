@@ -40,16 +40,18 @@
 
 ## Оптимизация и проверка качества (llama.cpp)
 
-Скрипт сохраняет реальные замеры и ответы по каждому профилю в `results/raw_logs/`. Для трёх готовых профилей с JSON-кейсами:
+Скрипт сохраняет реальные замеры и ответы по каждому профилю в `results/raw_logs/`. Для итогового сравнения используйте фиксированный набор `data/optimization_cases.jsonl` (593 задания: автоматические проверки и задания для ручной оценки):
 
 ```bash
-python scripts/test_optimization.py --model-path models/qwen2.5-3b-q4_k_m.gguf --profiles baseline aggressive aggressive_q4 --cases-jsonl data/quality_cases.jsonl
+python scripts/test_optimization.py --model-path models/qwen2.5-3b-q4_k_m.gguf --profiles baseline aggressive aggressive_q4 --cases-jsonl data/optimization_cases.jsonl --max-tokens 128 --temperature 0 --seed 42 --repeats 3
 ```
+
+`data/quality_cases.jsonl` содержит только два задания и подходит для короткой проверки запуска, но не для выводов о качестве модели.
 
 Чтобы изолировать влияние типа KV-кэша, запустите согласованное сравнение FP16/Q8_0/Q4_0 при общем контексте 1024 и включённом FlashAttention:
 
 ```bash
-python scripts/test_optimization.py --model-path models/qwen2.5-3b-q4_k_m.gguf --kv-ablation-context 1024 --cases-jsonl data/quality_cases.jsonl
+python scripts/test_optimization.py --model-path models/qwen2.5-3b-q4_k_m.gguf --kv-ablation-context 1024 --cases-jsonl data/optimization_cases.jsonl --max-tokens 128 --temperature 0 --seed 42 --repeats 3
 ```
 
 Mock-режим не создаёт файлы результатов. Пошаговая проверка CUDA и Tesla T4 описана в [notes/colab_t4.md](notes/colab_t4.md); зафиксированная методика — в [notes/methodology.md](notes/methodology.md).
