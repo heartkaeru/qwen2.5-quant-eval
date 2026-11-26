@@ -1,12 +1,30 @@
 """Формат заданий для экспериментов. Только стандартная библиотека Python."""
 
 import json
+import re
+import unicodedata
 from pathlib import Path
 
 
+def strip_boundary_punctuation(text):
+    """Remove presentation punctuation without dropping a negative sign."""
+    while text and unicodedata.category(text[-1]).startswith("P"):
+        text = text[:-1].rstrip()
+    while text and unicodedata.category(text[0]).startswith("P"):
+        # ASCII minus is classified as punctuation, but is meaningful in -5.
+        if text.startswith("-") and len(text) > 1 and text[1].isdigit():
+            break
+        text = text[1:].lstrip()
+    return text
+
+
 def normalize(text):
-    """Пробелы по краям и регистр не влияют на exact/one_of."""
-    return text.strip().casefold()
+    """Ignore casing, boundary punctuation, and a common answer label."""
+    text = strip_boundary_punctuation(text.strip().casefold())
+    # Some models prepend a label despite instructions to return only the
+    # answer. Treat that presentation as equivalent to the bare answer.
+    text = re.sub(r"^(?:ответ|answer)\s*[:：—–-]\s*", "", text)
+    return strip_boundary_punctuation(text)
 
 
 def canonical_json(value):

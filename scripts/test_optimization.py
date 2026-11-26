@@ -117,6 +117,7 @@ def run_inference(
     device_index: int,
     temperature: float,
     seed: int,
+    system_prompt: str,
     load_time_sec: float,
     idle_vram_mb: Optional[float],
 ) -> Dict[str, Any]:
@@ -124,26 +125,42 @@ def run_inference(
     chunks: List[str] = []
     generated_tokens = 0
     ttft_sec: Optional[float] = None
+    finish_reason: Optional[str] = None
     tracker = PeakVRAMTracker(device_index).start()
     gen_start = time.perf_counter()
     try:
-        stream = model(
-            prompt,
+        # llama.cpp reads the model's chat template from GGUF metadata (Qwen2.5
+        # Instruct uses its native template). A plain completion treats the
+        # user question as text to continue rather than as a chat turn.
+        stream = model.create_chat_completion(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
             max_tokens=max_tokens,
             temperature=temperature,
             seed=seed,
             stream=True,
-            echo=False,
         )
         for chunk in stream:
-            if ttft_sec is None:
-                ttft_sec = time.perf_counter() - gen_start
-            chunks.append(chunk["choices"][0]["text"])
-            generated_tokens += 1
+            choice = chunk["choices"][0]
+            if choice.get("finish_reason"):
+                finish_reason = choice["finish_reason"]
+            content = choice.get("delta", {}).get("content") or ""
+            if content:
+                if ttft_sec is None:
+                    ttft_sec = time.perf_counter() - gen_start
+                chunks.append(content)
+                generated_tokens += 1
     finally:
         total_time_sec = time.perf_counter() - gen_start
         peak_vram_mb = tracker.stop()
 
+    peak_vram_delta_mb = (
+        max(peak_vram_mb - idle_vram_mb, 0.0)
+        if peak_vram_mb is not None and idle_vram_mb is not None
+        else None
+    )
     if ttft_sec is None:
         ttft_sec = total_time_sec
     decode_time_sec = max(total_time_sec - ttft_sec, 1e-9)
@@ -157,10 +174,15 @@ def run_inference(
         "n_batch": profile.n_batch,
         "idle_vram_mb": idle_vram_mb,
         "peak_vram_mb": peak_vram_mb,
+        "peak_vram_delta_mb": peak_vram_delta_mb,
         "load_time_sec": load_time_sec,
         "ttft_sec": ttft_sec,
         "total_time_sec": total_time_sec,
         "tokens_generated": generated_tokens,
+        "finish_reason": finish_reason,
+        "hit_token_limit": finish_reason == "length"
+        if finish_reason is not None
+        else generated_tokens >= max_tokens,
         "tokens_per_sec": (generated_tokens - 1) / decode_time_sec
         if generated_tokens > 1
         else 0.0,
@@ -302,6 +324,11 @@ def main() -> None:
     parser.add_argument("--model-path", required=True, help="Path to the GGUF model")
     parser.add_argument("--prompt", default="Объясни принцип работы квантования нейросетей.")
     parser.add_argument(
+        "--system-prompt",
+        default="Ты полезный помощник. Следуй инструкции пользователя точно.",
+        help="System message used with the model's native chat template",
+    )
+    parser.add_argument(
         "--cases-jsonl",
         help="Optional JSONL quality cases with id, prompt, and optional JSON expectations",
     )
@@ -387,6 +414,7 @@ def main() -> None:
             device_index=args.device_index,
             temperature=args.temperature,
             seed=args.seed,
+            system_prompt=args.system_prompt,
             load_time_sec=load_time_sec,
             idle_vram_mb=idle_vram_mb,
         )
@@ -403,6 +431,7 @@ def main() -> None:
                     device_index=args.device_index,
                     temperature=args.temperature,
                     seed=args.seed,
+                    system_prompt=args.system_prompt,
                     load_time_sec=load_time_sec,
                     idle_vram_mb=idle_vram_mb,
                 )
@@ -439,6 +468,8 @@ def main() -> None:
                 "temperature": args.temperature,
                 "seed": args.seed,
                 "repeats": args.repeats,
+                "input_format": "chat_messages",
+                "system_prompt": args.system_prompt,
             },
             "dataset": dataset_metadata,
             "runtime": metadata,
