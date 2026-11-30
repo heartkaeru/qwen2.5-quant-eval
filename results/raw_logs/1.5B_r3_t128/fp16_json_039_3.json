@@ -1,0 +1,43 @@
+{
+  "experiment_id": "20261025_193213_239828_1.5B_fp16-int8-nf4_r3_t128_7946348c",
+  "settings_fingerprint": "7946348c58bd94d1",
+  "timestamp_utc": "2026-10-25T19:45:05.263520+00:00",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "precision": "fp16",
+  "backend": "transformers",
+  "seed": 42,
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "test_id": "json_039",
+  "category": "json",
+  "prompt": "Для товаров: хлеб — 45 рублей; чай — 150 рублей; молоко — 70 рублей. Верни только JSON-массив объектов без Markdown, у каждого объекта ключи \"name\" (строка) и \"price\" (число).",
+  "expected": [
+    {
+      "name": "хлеб",
+      "price": 45
+    },
+    {
+      "name": "чай",
+      "price": 150
+    },
+    {
+      "name": "молоко",
+      "price": 70
+    }
+  ],
+  "check": "json",
+  "rubric": null,
+  "repeat": 3,
+  "model_footprint_gib": 2.875392436981201,
+  "answer": "```json\n[\n    {\n        \"name\": \"хлеб\",\n        \"price\": 45\n    },\n    {\n        \"name\": \"чай\",\n        \"price\": 150\n    },\n    {\n        \"name\": \"молоко\",\n        \"price\": 70\n    }\n]\n```",
+  "input_tokens": 95,
+  "output_tokens": 69,
+  "generation_seconds": 2.496304898999824,
+  "tokens_per_second": 27.64085429934689,
+  "ttft_seconds": 0.04046269599984953,
+  "peak_vram_gib": 2.8927359580993652,
+  "peak_reserved_vram_gib": 2.939453125,
+  "ram_rss_peak_gib": 1.95733642578125,
+  "hit_token_limit": false,
+  "passed": false
+}

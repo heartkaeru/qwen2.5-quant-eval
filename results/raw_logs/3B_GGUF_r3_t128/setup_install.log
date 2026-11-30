@@ -1,0 +1,31 @@
+Found existing installation: llama_cpp_python 0.3.37
+Uninstalling llama_cpp_python-0.3.37:
+  Successfully uninstalled llama_cpp_python-0.3.37
+Requirement already satisfied: psutil in /usr/local/lib/python3.13/dist-packages (5.9.5)
+Requirement already satisfied: nvidia-ml-py in /usr/local/lib/python3.13/dist-packages (13.615.71)
+Requirement already satisfied: huggingface_hub in /usr/local/lib/python3.13/dist-packages (1.33.0)
+Requirement already satisfied: click<9.0.0,>=8.4.2 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (8.5.0)
+Requirement already satisfied: filelock>=3.10.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (4.2.4)
+Requirement already satisfied: fsspec>=2023.5.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (2025.12.0)
+Requirement already satisfied: hf-xet<2.0.0,>=1.6.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (1.7.0)
+Requirement already satisfied: httpx<1,>=0.23.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (0.28.1)
+Requirement already satisfied: packaging>=20.9 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (26.3)
+Requirement already satisfied: pyyaml>=5.1 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (6.0.3)
+Requirement already satisfied: tqdm>=4.42.1 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (4.67.3)
+Requirement already satisfied: typing-extensions>=4.1.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (4.16.0)
+Requirement already satisfied: anyio in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub) (4.15.1)
+Requirement already satisfied: certifi in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub) (2026.10.23)
+Requirement already satisfied: httpcore==1.* in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub) (1.0.9)
+Requirement already satisfied: idna in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub) (3.20)
+Requirement already satisfied: h11>=0.16 in /usr/local/lib/python3.13/dist-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface_hub) (0.16.0)
+Looking in indexes: https://pypi.org/simple, https://abetlen.github.io/llama-cpp-python/whl/cu130
+Collecting llama-cpp-python==0.3.37
+  Downloading llama_cpp_python-0.3.37-py3-none-manylinux_2_35_x86_64.whl (893.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 893.6/893.6 MB 34.6 MB/s  0:00:35
+Requirement already satisfied: typing-extensions>=4.5.0 in /usr/local/lib/python3.13/dist-packages (from llama-cpp-python==0.3.37) (4.16.0)
+Requirement already satisfied: numpy>=1.20.0 in /usr/local/lib/python3.13/dist-packages (from llama-cpp-python==0.3.37) (2.1.3)
+Requirement already satisfied: diskcache>=5.6.1 in /usr/local/lib/python3.13/dist-packages (from llama-cpp-python==0.3.37) (5.6.3)
+Requirement already satisfied: jinja2>=2.11.3 in /usr/local/lib/python3.13/dist-packages (from llama-cpp-python==0.3.37) (3.1.6)
+Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.13/dist-packages (from jinja2>=2.11.3->llama-cpp-python==0.3.37) (3.0.4)
+Installing collected packages: llama-cpp-python
+Successfully installed llama-cpp-python-0.3.37

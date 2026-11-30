@@ -245,9 +245,9 @@ huggingface/
 data/cache/
 
 # Experiment outputs & local logs
-results/raw_logs/*
-!results/raw_logs/.gitkeep
 *.log
+!results/raw_logs/*.log
+!results/raw_logs/**/*.log
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/

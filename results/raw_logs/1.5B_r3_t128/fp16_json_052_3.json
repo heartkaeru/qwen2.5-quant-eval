@@ -1,0 +1,33 @@
+{
+  "experiment_id": "20261025_193213_239828_1.5B_fp16-int8-nf4_r3_t128_7946348c",
+  "settings_fingerprint": "7946348c58bd94d1",
+  "timestamp_utc": "2026-10-25T19:45:52.080641+00:00",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "precision": "fp16",
+  "backend": "transformers",
+  "seed": 42,
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "test_id": "json_052",
+  "category": "json",
+  "prompt": "Верни только JSON-объект без Markdown с ключами \"value\" (число 54) и \"even\" (булево значение: чётное ли число).",
+  "expected": {
+    "value": 54,
+    "even": true
+  },
+  "check": "json",
+  "rubric": null,
+  "repeat": 3,
+  "model_footprint_gib": 2.875392436981201,
+  "answer": "```json\n{\n  \"value\": 54,\n  \"even\": true\n}\n```",
+  "input_tokens": 71,
+  "output_tokens": 21,
+  "generation_seconds": 0.7458061209999869,
+  "tokens_per_second": 28.1574519284488,
+  "ttft_seconds": 0.04121075600005497,
+  "peak_vram_gib": 2.8906073570251465,
+  "peak_reserved_vram_gib": 2.939453125,
+  "ram_rss_peak_gib": 1.9573440551757812,
+  "hit_token_limit": false,
+  "passed": false
+}

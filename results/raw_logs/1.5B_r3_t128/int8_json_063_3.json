@@ -1,0 +1,43 @@
+{
+  "experiment_id": "20261025_193213_239828_1.5B_fp16-int8-nf4_r3_t128_7946348c",
+  "settings_fingerprint": "7946348c58bd94d1",
+  "timestamp_utc": "2026-10-25T20:41:31.364266+00:00",
+  "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+  "model_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "precision": "int8",
+  "backend": "transformers",
+  "seed": 42,
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "test_id": "json_063",
+  "category": "json",
+  "prompt": "Дана таблица в формате CSV: «name,age\\nДина,35\\nВера,27\\nГлеб,44». Верни только JSON-массив объектов без Markdown с ключами \"name\" (строка) и \"age\" (число).",
+  "expected": [
+    {
+      "name": "Дина",
+      "age": 35
+    },
+    {
+      "name": "Вера",
+      "age": 27
+    },
+    {
+      "name": "Глеб",
+      "age": 44
+    }
+  ],
+  "check": "json",
+  "rubric": null,
+  "repeat": 3,
+  "model_footprint_gib": 1.6551775932312012,
+  "answer": "Вот JSON-массив объектов, соответствующий вашему CSV-данным:\n\n```json\n[\n    {\n        \"name\": \"Дина\",\n        \"age\": 35\n    },\n    {\n        \"name\": \"Вера\",\n        \"age\": 27\n    },\n    {\n        \"name\": \"Глеб\",\n        \"age\": 44\n    }\n]\n```",
+  "input_tokens": 94,
+  "output_tokens": 89,
+  "generation_seconds": 12.757036426999548,
+  "tokens_per_second": 6.9765419664112995,
+  "ttft_seconds": 0.17287272500016115,
+  "peak_vram_gib": 1.7050914764404297,
+  "peak_reserved_vram_gib": 2.9140625,
+  "ram_rss_peak_gib": 2.0322494506835938,
+  "hit_token_limit": false,
+  "passed": false
+}

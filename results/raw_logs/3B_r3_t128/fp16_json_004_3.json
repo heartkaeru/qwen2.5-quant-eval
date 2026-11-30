@@ -1,0 +1,33 @@
+{
+  "experiment_id": "20261024_184723_553400_3B_fp16-int8-nf4_r3_t128_200db929",
+  "settings_fingerprint": "200db929f4feb54a",
+  "timestamp_utc": "2026-10-24T19:01:12.324802+00:00",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "precision": "fp16",
+  "backend": "transformers",
+  "seed": 42,
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "test_id": "json_004",
+  "category": "json",
+  "prompt": "Верни только JSON-объект без Markdown с ключами \"city\" и \"country\". Город — Рим, страна — Италия.",
+  "expected": {
+    "city": "Рим",
+    "country": "Италия"
+  },
+  "check": "json",
+  "rubric": null,
+  "repeat": 3,
+  "model_footprint_gib": 5.748009204864502,
+  "answer": "```json\n{\n  \"city\": \"Рим\",\n  \"country\": \"Италия\"\n}\n```",
+  "input_tokens": 66,
+  "output_tokens": 25,
+  "generation_seconds": 1.2451956820000305,
+  "tokens_per_second": 20.077165670736232,
+  "ttft_seconds": 0.06092555200007155,
+  "peak_vram_gib": 5.764290809631348,
+  "peak_reserved_vram_gib": 5.833984375,
+  "ram_rss_peak_gib": 2.003643035888672,
+  "hit_token_limit": false,
+  "passed": false
+}

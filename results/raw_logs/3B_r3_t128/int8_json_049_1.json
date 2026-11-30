@@ -1,0 +1,33 @@
+{
+  "experiment_id": "20261024_184723_553400_3B_fp16-int8-nf4_r3_t128_200db929",
+  "settings_fingerprint": "200db929f4feb54a",
+  "timestamp_utc": "2026-10-24T20:02:33.299429+00:00",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "model_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+  "precision": "int8",
+  "backend": "transformers",
+  "seed": 42,
+  "gpu": "Tesla T4, 580.82.07, 15360 MiB",
+  "test_id": "json_049",
+  "category": "json",
+  "prompt": "Верни только JSON-объект без Markdown с ключами \"sum\" (сумма) и \"count\" (количество) для чисел 40, 44, 10, 31, 14, 11.",
+  "expected": {
+    "sum": 150,
+    "count": 6
+  },
+  "check": "json",
+  "rubric": null,
+  "repeat": 1,
+  "model_footprint_gib": 3.164024829864502,
+  "answer": "```json\n{\n  \"sum\": 148,\n  \"count\": 6\n}\n```",
+  "input_tokens": 88,
+  "output_tokens": 23,
+  "generation_seconds": 4.410730470999624,
+  "tokens_per_second": 5.2145557637729345,
+  "ttft_seconds": 0.2628956830003517,
+  "peak_vram_gib": 3.241401195526123,
+  "peak_reserved_vram_gib": 5.8046875,
+  "ram_rss_peak_gib": 2.036895751953125,
+  "hit_token_limit": false,
+  "passed": false
+}

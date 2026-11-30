@@ -1,0 +1,101 @@
+{
+  "return_code": 0,
+  "profiles": {
+    "baseline": {
+      "verified": true,
+      "checks": {
+        "generation": true,
+        "cuda_offload": true,
+        "kv_buffer_matches_expected_type_pair": true,
+        "flash_attn": true
+      },
+      "expected_kv": "f16",
+      "expected_flash_attn": false,
+      "gpu_layers_offloaded": 37,
+      "observed_n_ctx": 4096,
+      "observed_kv_buffer_mb": 144.0,
+      "expected_kv_buffer_mb": 144.0,
+      "logged_flash_attn": false,
+      "worker": {
+        "profile": "baseline",
+        "constructor_ok": true,
+        "generation_ok": true,
+        "preview": "2",
+        "finish_reason": "stop"
+      },
+      "log": "/kaggle/working/results/raw_logs_chatfix/capability_smoke.log"
+    },
+    "aggressive": {
+      "verified": true,
+      "checks": {
+        "generation": true,
+        "cuda_offload": true,
+        "kv_buffer_matches_expected_type_pair": true,
+        "flash_attn": true
+      },
+      "expected_kv": "q8_0",
+      "expected_flash_attn": true,
+      "gpu_layers_offloaded": 37,
+      "observed_n_ctx": 1024,
+      "observed_kv_buffer_mb": 19.15,
+      "expected_kv_buffer_mb": 19.125,
+      "logged_flash_attn": true,
+      "worker": {
+        "profile": "aggressive",
+        "constructor_ok": true,
+        "generation_ok": true,
+        "preview": "2",
+        "finish_reason": "stop"
+      },
+      "log": "/kaggle/working/results/raw_logs_chatfix/capability_smoke.log"
+    },
+    "aggressive_q4": {
+      "verified": true,
+      "checks": {
+        "generation": true,
+        "cuda_offload": true,
+        "kv_buffer_matches_expected_type_pair": true,
+        "flash_attn": true
+      },
+      "expected_kv": "q4_0",
+      "expected_flash_attn": true,
+      "gpu_layers_offloaded": 37,
+      "observed_n_ctx": 1024,
+      "observed_kv_buffer_mb": 10.14,
+      "expected_kv_buffer_mb": 10.125,
+      "logged_flash_attn": true,
+      "worker": {
+        "profile": "aggressive_q4",
+        "constructor_ok": true,
+        "generation_ok": true,
+        "preview": "22",
+        "finish_reason": "stop"
+      },
+      "log": "/kaggle/working/results/raw_logs_chatfix/capability_smoke.log"
+    },
+    "kv_fp16_ctx1024_fa_on": {
+      "verified": true,
+      "checks": {
+        "generation": true,
+        "cuda_offload": true,
+        "kv_buffer_matches_expected_type_pair": true,
+        "flash_attn": true
+      },
+      "expected_kv": "f16",
+      "expected_flash_attn": true,
+      "gpu_layers_offloaded": 37,
+      "observed_n_ctx": 1024,
+      "observed_kv_buffer_mb": 36.0,
+      "expected_kv_buffer_mb": 36.0,
+      "logged_flash_attn": true,
+      "worker": {
+        "profile": "kv_fp16_ctx1024_fa_on",
+        "constructor_ok": true,
+        "generation_ok": true,
+        "preview": "2",
+        "finish_reason": "stop"
+      },
+      "log": "/kaggle/working/results/raw_logs_chatfix/capability_smoke.log"
+    }
+  }
+}
