@@ -1,0 +1,10 @@
+{
+  "run_name": "3B_GGUF_r3_t128",
+  "run_id": "reprocessed_20261126T152428Z_100942",
+  "model_size": "3B",
+  "source_raw_dir": "/kaggle/input/datasets/linavi/qwen25/results-3B_GGUF-check/results-3B_GGUF-check/results/raw_logs/3B_GGUF_r3_t128",
+  "source_backend_log_stamp": "20261126T152428Z",
+  "mode": "Rebuild saved logs",
+  "repeats": 3,
+  "max_new_tokens": 128
+}

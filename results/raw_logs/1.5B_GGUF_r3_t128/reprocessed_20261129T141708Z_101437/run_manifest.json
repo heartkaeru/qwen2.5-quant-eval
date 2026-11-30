@@ -1,0 +1,10 @@
+{
+  "run_name": "1.5B_GGUF_r3_t128",
+  "run_id": "reprocessed_20261129T141708Z_101437",
+  "model_size": "1.5B",
+  "source_raw_dir": "/kaggle/input/datasets/linavi/qwen25/results-1.5B_GGUF-check/results-1.5B_GGUF-check/results/raw_logs/1.5B_GGUF_r3_t128",
+  "source_backend_log_stamp": "20261129T141708Z",
+  "mode": "Rebuild saved logs",
+  "repeats": 3,
+  "max_new_tokens": 128
+}

@@ -1,0 +1,35 @@
+{
+  "label": "aggressive",
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "/kaggle/working/qwen2.5-quant-eval/scripts/test_optimization.py",
+    "--model-path",
+    "/kaggle/working/models/1_5B_GGUF/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "--cases-jsonl",
+    "/kaggle/working/results/raw_logs_1_5B_GGUF/optimization_cases_active.jsonl",
+    "--max-tokens",
+    "128",
+    "--temperature",
+    "0.0",
+    "--seed",
+    "42",
+    "--repeats",
+    "3",
+    "--output-dir",
+    "/kaggle/working/results/raw_logs_1_5B_GGUF",
+    "--profiles",
+    "aggressive"
+  ],
+  "return_code": 0,
+  "log": "/kaggle/working/results/raw_logs_1_5B_GGUF/20261129T141708Z_aggressive.log",
+  "profiles": {
+    "aggressive": {
+      "peak_process_rss_mb": 1873.4140625,
+      "peak_system_used_mb": 2435.38671875,
+      "samples": 5291
+    }
+  },
+  "nvidia_smi_before": "/kaggle/working/results/raw_logs_1_5B_GGUF/20261129T141708Z_aggressive_nvidia_smi_before.txt",
+  "nvidia_smi_after": "/kaggle/working/results/raw_logs_1_5B_GGUF/20261129T141708Z_aggressive_nvidia_smi_after.txt"
+}

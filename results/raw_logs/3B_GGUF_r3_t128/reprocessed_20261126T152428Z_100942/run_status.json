@@ -1,0 +1,40 @@
+{
+  "baseline": {
+    "status": "completed",
+    "return_code": 0,
+    "expected_profiles": [
+      "baseline"
+    ],
+    "log": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_baseline.log",
+    "resource_monitor": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_baseline_resource_monitor.json"
+  },
+  "aggressive": {
+    "status": "completed",
+    "return_code": 0,
+    "expected_profiles": [
+      "aggressive"
+    ],
+    "log": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_aggressive.log",
+    "resource_monitor": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_aggressive_resource_monitor.json"
+  },
+  "aggressive_q4": {
+    "status": "completed",
+    "return_code": 0,
+    "expected_profiles": [
+      "aggressive_q4"
+    ],
+    "log": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_aggressive_q4.log",
+    "resource_monitor": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_aggressive_q4_resource_monitor.json"
+  },
+  "kv_ablation": {
+    "status": "completed",
+    "return_code": 0,
+    "expected_profiles": [
+      "kv_fp16_ctx1024_fa_on",
+      "kv_q8_ctx1024_fa_on",
+      "kv_q4_ctx1024_fa_on"
+    ],
+    "log": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_kv_ablation.log",
+    "resource_monitor": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_kv_ablation_resource_monitor.json"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "label": "kv_ablation",
+  "command": [
+    "/usr/bin/python3",
+    "-u",
+    "/content/qwen2.5-quant-eval/scripts/test_optimization.py",
+    "--model-path",
+    "/content/models/qwen2.5-3b-instruct-q4_k_m.gguf",
+    "--cases-jsonl",
+    "/kaggle/working/results/raw_logs_chatfix/optimization_cases_active.jsonl",
+    "--max-tokens",
+    "128",
+    "--temperature",
+    "0.0",
+    "--seed",
+    "42",
+    "--repeats",
+    "3",
+    "--output-dir",
+    "/kaggle/working/results/raw_logs_chatfix",
+    "--kv-ablation-context",
+    "1024"
+  ],
+  "return_code": 0,
+  "log": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_kv_ablation.log",
+  "profiles": {
+    "kv_fp16_ctx1024_fa_on": {
+      "peak_process_rss_mb": 2815.63671875,
+      "peak_system_used_mb": 2364.41015625,
+      "samples": 7925
+    },
+    "kv_q8_ctx1024_fa_on": {
+      "peak_process_rss_mb": 3137.23046875,
+      "peak_system_used_mb": 2454.91796875,
+      "samples": 7965
+    },
+    "kv_q4_ctx1024_fa_on": {
+      "peak_process_rss_mb": 3140.7734375,
+      "peak_system_used_mb": 2465.88671875,
+      "samples": 13518
+    }
+  },
+  "nvidia_smi_before": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_kv_ablation_nvidia_smi_before.txt",
+  "nvidia_smi_after": "/kaggle/working/results/raw_logs_chatfix/20261126T152428Z_kv_ablation_nvidia_smi_after.txt"
+}
