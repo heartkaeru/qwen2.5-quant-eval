@@ -163,7 +163,11 @@ def run_inference(
     )
     if ttft_sec is None:
         ttft_sec = total_time_sec
-    decode_time_sec = max(total_time_sec - ttft_sec, 1e-9)
+    # Keep timing intervals within the measured generation window. In the
+    # one-chunk / very short generation case, the decode interval can be zero;
+    # use 0 tok/s below instead of dividing by an artificial epsilon.
+    ttft_sec = min(max(ttft_sec, 0.0), total_time_sec)
+    decode_time_sec = total_time_sec - ttft_sec
     return {
         "profile_name": profile.name,
         "n_ctx": profile.n_ctx,
@@ -184,7 +188,7 @@ def run_inference(
         if finish_reason is not None
         else generated_tokens >= max_tokens,
         "tokens_per_sec": (generated_tokens - 1) / decode_time_sec
-        if generated_tokens > 1
+        if generated_tokens > 1 and decode_time_sec > 0.0
         else 0.0,
         "text": "".join(chunks).strip(),
     }
