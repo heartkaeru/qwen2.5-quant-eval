@@ -97,3 +97,5 @@ pip install -r requirements.txt
 ## Материалы
 * [Календарный план](PLAN.md)
 * [Материалы для статьи](notes/) — источники, методика, наблюдения
+* [Ноутбук замеров Qwen2.5 GGUF](notebooks/qwen25-gguf.ipynb)
+* [Методика замеров Qwen2.5 GGUF](notes/qwen25-gguf-methodology.md) — протокол ноутбука `qwen25-gguf.ipynb`
